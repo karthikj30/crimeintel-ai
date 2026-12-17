@@ -12,6 +12,39 @@ The platform transforms raw, heterogeneous data into actionable intelligence thr
 
 ---
 
+<!-- ARCH-OVERVIEW:START -->
+## ⚡ At a Glance
+
+**Live dashboard:** [crimeintel-ai-gamma.vercel.app](https://crimeintel-ai-gamma.vercel.app) · The architecture diagram and tech stack are in [System Architecture](#️-system-architecture) and [Technical Stack](#️-technical-stack) below.
+
+### Basic workflow
+
+1. **Ingest** incidents from news RSS feeds, social posts and government data, plus FIR records.
+2. **Classify** each report with the NLP pipeline (crime type, severity, people, places) and **geocode** the locations.
+3. **Deduplicate** reports about the same incident (text similarity + distance + time) into one record with its sources.
+4. **Store** in SQLite and push new alerts to the dashboard over Socket.io.
+5. **Analyse** with the investigative engines: serial-crime linkage, offender hunt zones, near-repeat warnings, mule networks, case solvability, repeat victims and cold cases.
+6. **Ask** questions in plain English or Kannada. The LLM writes a safe read-only SQL query, runs it and explains the answer, with an offline fallback.
+
+### Algorithms & models
+
+| Algorithm / model | Purpose |
+|---|---|
+| **Rule-based NLP** (`compromise.js`) | Crime-type and severity classification, entity extraction |
+| **Jaccard similarity + Haversine distance** | Duplicate detection (text similarity > 0.3, nearby, close in time) |
+| **Poisson z-score anomaly detection** | Flags regions with unusual incident spikes (z > 1.5) |
+| **Kernel-density heatmap** (`leaflet.heat`) | Crime hotspot visualisation |
+| **Serial-crime linkage** (MO token Jaccard + geo/time + shared phones, Union-Find clustering) | Groups unsolved FIRs into likely series (ViCAP/ViCLAS-style) |
+| **Rossmo's formula** (geographic profiling) | Offender hunt zone covering the top ~10% probability |
+| **Near-repeat analysis** (Ratcliffe) | Early warning around recent burglaries and thefts |
+| **Graph analysis** (fan-out, structuring, degree centrality) | Money-mule network detection |
+| **Percentile risk tiers** | Prolific-offender and recidivism management |
+| **Solvability scoring** | Ranks open cases by expected investigative pay-off |
+| **NL → SQL with read-only SQL guard** | Conversational analytics over the FIR database |
+| **Keyword retrieval RAG** | Q&A over uploaded PDFs and images |
+| **Gemini 2.5 Flash** (via OpenRouter), **Llama 3.2** (Ollama fallback) | Language model for chat, NL→SQL and explanations |
+<!-- ARCH-OVERVIEW:END -->
+
 ## 📖 Table of Contents
 - [Core Value Proposition](#-core-value-proposition)
 - [Visual Experience](#-visual-experience)
