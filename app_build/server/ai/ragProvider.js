@@ -117,7 +117,7 @@ async function extractPdfText(filePath) {
 // ── Image extraction via Gemini Vision ───────────────────────
 
 async function extractImageContent(filePath, mimeType) {
-  const apiKey = process.env.OPENROUTER_API_KEY || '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';
+  const apiKey = process.env.OPENROUTER_API_KEY || '';
   const primaryModel = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
 
   const imgBytes = fs.readFileSync(filePath);
@@ -331,9 +331,12 @@ function hashFile(filePath) {
 }
 
 async function fetchWithFallback(messages, maxTokens = 150, temperature = 0.5) {
-  const apiKey = process.env.OPENROUTER_API_KEY || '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';
+  const apiKey = process.env.OPENROUTER_API_KEY || '';
   const primaryModel = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
-  
+  if (!apiKey) {
+    throw new Error('AI chat is not configured: set OPENROUTER_API_KEY in the deployment environment. The FIR Database tab still works offline.');
+  }
+
   // Cap tokens to 50 to fit the credit limits
   const finalMaxTokens = Math.min(maxTokens, 50);
 

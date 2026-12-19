@@ -241,7 +241,7 @@ function FirChatTab({ lang, ttsOn, exportReq }) {
     setLoading(true);
     try {
       const res = await postChat(q, sessionId);
-      const answer = res.response || res.answer || res.message || 'No response.';
+      const answer = res.response || res.answer || res.content || res.message || 'No response.';
       const msg = { role: 'assistant', content: answer, sql: res.sql || null, evidence: res.evidence || [], mode: res.mode || 'fir-db' };
       setMessages(m => [...m, msg]);
       if (ttsOn) speak(answer, lang);
@@ -339,7 +339,7 @@ function AiChatTab({ lang, ttsOn, exportReq }) {
     setLoading(true);
     try {
       const res = await postRagFreeChat(q, historyRef.current);
-      const answer = res.response || res.answer || 'No response.';
+      const answer = res.response || res.answer || res.content || 'No response.';
       historyRef.current = [...historyRef.current, q, answer].slice(-16);
       const msg = { role: 'assistant', content: answer, mode: res.mode || 'gemini' };
       setMessages(m => [...m, msg]);
@@ -459,7 +459,7 @@ function DocRagTab({ lang, ttsOn, exportReq }) {
     setLoading(true);
     try {
       const res = await postRagChat(q, session.sessionId, historyRef.current);
-      const answer = res.response || 'No response.';
+      const answer = res.response || res.answer || res.content || 'No response.';
       historyRef.current = [...historyRef.current, q, answer].slice(-16);
       const msg = { role: 'assistant', content: answer, mode: res.mode || 'rag' };
       setMessages(m => [...m, msg]);

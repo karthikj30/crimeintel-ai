@@ -18,11 +18,11 @@
 // ============================================================
 
 const BASE_URL = process.env.LLM_BASE_URL || 'https://openrouter.ai/api/v1';
-const API_KEY = process.env.LLM_API_KEY || process.env.OPENROUTER_API_KEY || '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';
+const API_KEY = process.env.LLM_API_KEY || process.env.OPENROUTER_API_KEY || '';
 const MODEL = process.env.LLM_MODEL || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
 
 function isLlmEnabled() {
-  return !!BASE_URL && API_KEY !== 'none';
+  return !!BASE_URL && !!API_KEY && API_KEY !== 'none';
 }
 
 function extractJson(text) {
